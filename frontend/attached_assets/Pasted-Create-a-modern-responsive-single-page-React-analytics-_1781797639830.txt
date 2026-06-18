@@ -1,0 +1,45 @@
+Create a modern, responsive single-page React analytics dashboard named "NexusMart - Enterprise Retail Analytics Lakehouse".
+The dashboard should feature a high-end, premium SaaS user interface using Tailwind CSS. Use a dark-mode theme inspired by Vercel/Stripe: Obsidian background (#0B0F19), glassmorphism card layouts (transparent dark panels with soft borders and moderate background blur), and a primary accent color of vibrant Cyan (#06B6D4) combined with Emerald Green (#10B981) for success metrics and Coral Red (#EF4444) for alerts/churn risk.
+
+All data must be fetched dynamically from a local backend running at "http://localhost:8000/api". 
+
+Implement the following UI layouts and components:
+
+1. Sidebar Navigation:
+   - Dashboard title: "🛒 NexusMart" with a small subtitle "Enterprise Retail Lakehouse".
+   - Links to 4 Dashboard Views: "Overview & Revenue", "Catalog & Channels", "Logistics & Geography", "ML Churn Simulator".
+   - A database status indicator widget showing connection to "DuckDB + Parquet".
+   - A "🔄 Re-run ETL Pipeline" button at the bottom of the sidebar. When clicked, it hits POST `/api/run-pipeline` and shows a spinning state. It should poll GET `/api/pipeline-status` every 3 seconds while active. If status is 'running', show a pulsing loading card with "ETL Pipeline Executing: Bronze -> Silver -> Gold layers..." with an active timer. If 'success', show a green success notification. If 'failed', display the error message.
+
+2. Overview & Revenue View:
+   - 4 Metric Cards at the top with sleek icons, large typography, and glowing borders:
+     a. "Total Revenue": Fetch from /api/metrics (hm_total_revenue_sek). Format as currency (e.g. 5,123,456 SEK).
+     b. "Total Transactions": Fetch from /api/metrics (hm_total_transactions). Format with commas.
+     c. "Average Price": Fetch from /api/metrics (hm_avg_price_sek). Format as SEK with 2 decimal places.
+     d. "Logistics Lead Time": Fetch from /api/metrics (olist_avg_delivery_days). Format as e.g. "12.5 Days".
+   - "Monthly Revenue Trend" Area Chart: A smooth spline area chart showing the month-over-month revenue trend using the data from GET `/api/monthly-trends`. The chart should have a glowing cyan area fill.
+   - "Revenue by Product Group" Bar Chart: A horizontal or vertical bar chart displaying revenue per category from GET `/api/revenue-by-group`. Make sure group names are rotated for readability.
+
+3. Catalog & Channels View:
+   - "Revenue Share by Sales Channel" Donut Chart: Display sales channel distribution using GET `/api/sales-by-channel`. Map sales_channel_id to Channel Names ("Online Store", "Retail Outlet").
+   - "Top 20 Best-Selling Articles" Table: Render a beautifully formatted grid using GET `/api/top-articles`. Columns: Article ID (monospaced), Product Group, Index Name, Revenue (SEK), Sales Count. Include a search filter to quickly find articles by ID or group.
+
+4. Logistics & Geography View:
+   - "Logistics Performance by State" Bar Chart: Render the states sorted by fastest to slowest average delivery times using GET `/api/delivery-by-state`. Color-code the bars dynamically based on delivery speed (e.g., green for < 10 days, orange for 10-15 days, red for > 15 days).
+   - "Customer Distribution Map": Using Leaflet (react-leaflet) or a simple SVG scatter grid mapping coordinates from GET `/api/geolocation`. Plot the coordinate points (lat/lng) as small, glowing cyan dots over a simple dark outline representation of Brazil to visualize shipment and order density.
+
+5. ML Churn Simulator View:
+   - Provide an interactive control panel card that lets users input values to evaluate a customer's churn risk in real-time.
+   - Sliders & Toggles:
+     - "Purchase Frequency" (Slider: 2 to 50 purchases, default 5)
+     - "Average Monetary Value" (Slider: 10 to 500 SEK, default 150)
+     - "Customer Age" (Slider: 16 to 90 years, default 35)
+     - "Active Club Member" (Toggle Switch, default active)
+     - "Fashion News Subscriber" (Toggle Switch, default active)
+   - Churn Prediction Gauge/Meter:
+     - On any slider or toggle change, perform a POST request to `/api/predict-churn` sending the values as JSON payload.
+     - Display a circular gauge or radial progress bar indicating the "Churn Probability" returned (0% to 100%).
+     - Dynamically color the gauge: Green for Low Risk (0-40%), Amber for Medium Risk (40-70%), and Red for High Risk (70-100%).
+     - Add a card showing the model's status: "Logistic Regression Model | Trained on 31M+ transactions | Test Accuracy: ~72%".
+
+Ensure the entire dashboard uses responsive design (CSS Flexbox/Grid), handles loading and error states gracefully (shimmer loading skeletons for charts/cards), and features animations (using framer-motion if possible) for a world-class LinkedIn presentation.
